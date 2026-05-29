@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>躺平质价比 · 中国城市考</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(🖋 墨水经典) ============ */
+    --ink:#0a0a0b;
+    --ink-rgb:10,10,11;
+    --paper:#f1efea;
+    --paper-rgb:241,239,234;
+    --paper-tint:#e8e5de;
+    --ink-tint:#18181a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink)}
+  .slide.dark{color:var(--paper)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============ */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  /* ============ Platform ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline ============ */
+  .rowline{display:grid;grid-template-columns:0.5fr 1fr 2.4fr 1fr;gap:2vw;padding:1.9vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .rk{font-family:var(--serif-en);font-weight:700;font-size:1.9vw;opacity:.4;font-feature-settings:"tnum"}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);opacity:.78;line-height:1.5}
+  .rowline .m{font-family:var(--mono);font-size:max(11px,1vw);letter-spacing:.12em;opacity:.66;justify-self:end;font-feature-settings:"tnum"}
+
+  /* ============ Pillar ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片占位 ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  /* ============ LAYOUTS API ============ */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.34em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:7.5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 自定义：城市分工卡片 / 月历条 ---------- */
+  .role-card{display:flex;flex-direction:column;gap:1.4vh;padding:2.6vh 1.8vw;border:1px solid rgba(127,127,127,.3)}
+  .role-card .rc-k{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .role-card .rc-t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .role-card .rc-d{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.02vw);line-height:1.55;opacity:.76}
+  .cal{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;margin-top:4vh}
+  .cal .seg{display:flex;flex-direction:column;gap:1vh;padding-top:1.6vh;border-top:2px solid currentColor;border-color:rgba(127,127,127,.45)}
+  .cal .seg .mo{font-family:var(--mono);font-size:max(11px,.9vw);letter-spacing:.16em;opacity:.6}
+  .cal .seg .ci{font-family:var(--serif-zh);font-weight:700;font-size:2.6vw;line-height:1}
+  .cal .seg .nt{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);opacity:.7;line-height:1.5}
+
+  /* ---------- 响应式降级 ---------- */
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+    .cal{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ============ 01 · 封面 ============ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>City Research · 2026.05</div>
+    <div>Vol.01</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
+    <div class="kicker">一份关于"在哪躺平"的城市研究</div>
+    <h1 class="h-hero" style="font-size:9.2vw">躺平质价比</h1>
+    <h2 class="h-sub">中国城市考 · 现代中产版</h2>
+    <p class="lead" style="max-width:60vw">
+      不是"哪里房子最便宜"，而是<span class="hi">花更少的钱，过仍然现代的中产生活</span>——外卖、商超、文娱、气候，一个都不将就。
+    </p>
+    <div class="meta-row">
+      <span>成本</span><span>·</span><span>便利</span><span>·</span><span>文娱</span><span>·</span><span>气候</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>从 0 到一座可以长住的城</div>
+    <div>— 2026 —</div>
+  </div>
+</section>
+
+<!-- ============ 02 · 评判口径 / 五维度 ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>方法 · Methodology</div>
+    <div>02 / 16</div>
+  </div>
+  <div class="frame">
+    <div class="kicker">先定口径，再谈城市</div>
+    <h2 class="h-xl">五个维度</h2>
+    <p class="lead" style="margin-top:2vh; max-width:62vw">用公开数据交叉筛选，避免只凭印象。<span class="hi">房租权重最高</span>，其余依次递减。</p>
+
+    <div class="pipeline-section">
+      <div class="pipeline-label">Weighting · 权重从高到低</div>
+      <div class="pipeline">
+        <div class="step">
+          <div class="step-nb">01</div>
+          <div class="step-title">成本</div>
+          <div class="step-desc">城市平均租金作横向参照，权重最高</div>
+        </div>
+        <div class="step">
+          <div class="step-nb">02</div>
+          <div class="step-title">现代便利</div>
+          <div class="step-desc">外卖 · 即时零售 · 便利店饱和度</div>
+        </div>
+        <div class="step">
+          <div class="step-nb">03</div>
+          <div class="step-title">文娱密度</div>
+          <div class="step-desc">夜间经济 · 演出电影 · 商圈层级</div>
+        </div>
+        <div class="step">
+          <div class="step-nb">04</div>
+          <div class="step-title">城市舒适</div>
+          <div class="step-desc">气候 · 轨道交通 · 通勤尺度</div>
+        </div>
+        <div class="step">
+          <div class="step-nb">05</div>
+          <div class="step-title">就业兼容</div>
+          <div class="step-desc">远程友好 · 是否需要本地工作</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · 中国房价行情 / 第一财经 / 美团研究院</div>
+    <div>Methodology</div>
+  </div>
+</section>
+
+<!-- ============ 03 · 租金横向参照（数据大字报 · 暗底） ============ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>成本 · 城市平均租金</div>
+    <div>Data · 03 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker">质价比的分母</div>
+    <h2 class="h-xl">租金，元 / ㎡ · 月</h2>
+    <p class="lead" style="margin-bottom:3vh; opacity:.7">2026 年 4 月城市平均租金 · 看的是城市间相对价差</p>
+
+    <div class="grid-6" style="margin-top:3vh">
+      <div class="stat-card">
+        <div class="stat-label">长沙 · Changsha</div>
+        <div class="stat-nb">26.5<span class="stat-unit">元</span></div>
+        <div class="stat-note">60㎡ 折算约 1,590 元 / 月</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">重庆 · Chongqing</div>
+        <div class="stat-nb">24.8<span class="stat-unit">元</span></div>
+        <div class="stat-note">大城市供给，租金更低</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">昆明 · Kunming</div>
+        <div class="stat-nb">23.9<span class="stat-unit">元</span></div>
+        <div class="stat-note">气候稳定，价格友好</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">贵阳 · Guiyang</div>
+        <div class="stat-nb">22.9<span class="stat-unit">元</span></div>
+        <div class="stat-note">避暑型，全城最便宜之一</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">湛江 · Zhanjiang</div>
+        <div class="stat-nb">20.8<span class="stat-unit">元</span></div>
+        <div class="stat-note">冬季黑马，够暖且低价</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">成都 · Chengdu</div>
+        <div class="stat-nb">37.0<span class="stat-unit">元</span></div>
+        <div class="stat-note">质量最强之一，但贵约 40%</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · 中国房价行情　2026.04</div>
+    <div>Data · 城市均租</div>
+  </div>
+</section>
+
+<!-- ============ 04 · 第一幕幕封 ============ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第一幕 · 不谈气候</div>
+    <div>Act I · 04 / 16</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker">Act I</div>
+    <h1 class="h-hero" style="font-size:8.4vw">先看生活方式</h1>
+    <p class="lead" style="max-width:58vw">
+      如果暂时不考虑冷热，<span class="hi">谁的现代生活供给配得上它的价格</span>？
+    </p>
+  </div>
+  <div class="foot">
+    <div>第一幕引子 · 综合质价比</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ============ 05 · 综合排序表 ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>综合排序 · Ranking</div>
+    <div>Act I · 05 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker">不考虑气候时的排序</div>
+    <h2 class="h-xl" style="margin-bottom:2vh">长沙第一，重庆几乎并列</h2>
+
+    <div style="margin-top:1vh">
+      <div class="rowline">
+        <div class="rk">1</div>
+        <div class="k">长沙</div>
+        <div class="v">最均衡：消费、夜生活、外卖、便利店、年轻人密度都强，租金仍低</div>
+        <div class="m">≈ 1,590 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">2</div>
+        <div class="k">重庆</div>
+        <div class="v">大城市供给 / 租金比极高，但夏天、山城通勤、尺度感扣分</div>
+        <div class="m">≈ 1,490 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">3</div>
+        <div class="k">西安</div>
+        <div class="v">文旅与地铁强，租金可控；气候与城市精致度略扣分</div>
+        <div class="m">≈ 1,700 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">4</div>
+        <div class="k">昆明</div>
+        <div class="v">气候躺平王，现代生活够用；文娱 / 品牌密度不如新一线</div>
+        <div class="m">≈ 1,430 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">6</div>
+        <div class="k">成都</div>
+        <div class="v">质量最强之一，但"躺平价"被租金和消费热度吃掉</div>
+        <div class="m">≈ 2,220 / 月</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>60㎡ 按城市均租折算 · 2026.04</div>
+    <div>Page 05 · 综合排序</div>
+  </div>
+</section>
+
+<!-- ============ 06 · 长沙为什么赢（暗底） ============ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Winner · 长沙</div>
+    <div>Act I · 06 / 16</div>
+  </div>
+  <div class="frame grid-2-7-5" style="padding-top:5vh">
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:3vh">
+      <div>
+        <div class="kicker">Why Changsha</div>
+        <h2 class="h-xl" style="font-size:5.6vw">几乎没有<br>明显短板</h2>
+        <p class="lead" style="margin-top:3vh; max-width:40vw">
+          它不是单点最强，而是把房租、外卖、便利店、夜生活、文娱、年轻感<span class="hi">平衡得最好</span>。
+        </p>
+      </div>
+      <div class="callout">
+        下楼能买、夜里能买、临时能买——<br>生活摩擦成本低，这比 GDP 更有用。
+        <div class="callout-src">— 便利度，才是躺平的底盘</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3.4vh; align-self:stretch; justify-content:center">
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">新一线城市榜 2025</div>
+        <div class="stat-nb" style="font-size:4.4vw">第 8</div>
+        <div class="stat-note">商业资源 · 枢纽 · 城市人活跃度</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">便利店发展指数 2025</div>
+        <div class="stat-nb" style="font-size:4.4vw">第 4</div>
+        <div class="stat-note">增速 · 饱和度 · 24h 比例</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">夜间消费指数</div>
+        <div class="stat-nb" style="font-size:4.4vw">前 5</div>
+        <div class="stat-note">夜间零售活力接近一线</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · 第一财经 / 美团研究院《2024 夜间经济报告》</div>
+    <div>Page 06 · 长沙</div>
+  </div>
+</section>
+
+<!-- ============ 07 · 重庆/成都/武汉 为什么不是第一 ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>对照组 · The Runners-up</div>
+    <div>Act I · 07 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker">纸面很强，却各有一处硬伤</div>
+    <h2 class="h-xl" style="margin-bottom:4vh">为什么不是第一</h2>
+
+    <div class="grid-3">
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="kicker" style="opacity:.9">重庆 · Chongqing</div>
+        <h3 class="h-md" style="margin-top:1.4vh">日常阻力大</h3>
+        <p class="body-zh" style="margin-top:2vh">租金更低、夜间消费前十；但山城地形、尺度感，以及 2024 年 <span class="hi">77 个高温日</span>登顶最热大城市。</p>
+      </div>
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="kicker" style="opacity:.9">成都 · Chengdu</div>
+        <h3 class="h-md" style="margin-top:1.4vh">质量上去，价也上去</h3>
+        <p class="body-zh" style="margin-top:2vh">商业、咖啡、展演、地铁均居前列；但均租约 37 元，<span class="hi">比长沙高 40%</span>，质价比被削弱。</p>
+      </div>
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="kicker" style="opacity:.9">武汉 · Wuhan</div>
+        <h3 class="h-md" style="margin-top:1.4vh">供给强但成本高</h3>
+        <p class="body-zh" style="margin-top:2vh">地铁、大学、演出、医疗都好；但租金约 31 元，夏天体感同样不轻松。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · 中国房价行情 / 中国天气网</div>
+    <div>Page 07 · 对照组</div>
+  </div>
+</section>
+
+<!-- ============ 08 · 转折问题页 ============ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>The Twist · 转折</div>
+    <div>08 / 16</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker">But —</div>
+    <h1 class="h-hero" style="font-size:7vw; line-height:1.14">
+      可是，<br>气候要不要<br>算进去？
+    </h1>
+    <p class="lead" style="max-width:52vw">
+      长沙质价比再高，<span class="hi">冬天湿冷、夏天湿热</span>，每天都在被折磨。气候一旦从备注变成硬约束，排序会被改写。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Page 08 · 气候成为硬约束</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ============ 09 · 第二幕幕封 ============ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第二幕 · 把气候纳入</div>
+    <div>Act II · 09 / 16</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker">Act II</div>
+    <h1 class="h-hero" style="font-size:8.4vw">重新排序</h1>
+    <p class="lead" style="max-width:58vw">
+      好城市往往气候有硬伤，气候好的地方往往现代供给弱一档——<span class="hi">于是答案分成了两套</span>。
+    </p>
+  </div>
+  <div class="foot">
+    <div>第二幕引子 · 单城 vs 候鸟</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ============ 10 · 单城常住重排 ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>单城常住 · One City</div>
+    <div>Act II · 10 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker">只允许选一个城市全年住</div>
+    <h2 class="h-xl" style="margin-bottom:2vh">第一名换成了昆明</h2>
+
+    <div style="margin-top:1vh">
+      <div class="rowline">
+        <div class="rk">1</div>
+        <div class="k">昆明</div>
+        <div class="v">少折腾、重气候、生活质量够用；文娱密度稍逊新一线</div>
+        <div class="m">≈ 1,430 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">2</div>
+        <div class="k">贵阳</div>
+        <div class="v">重避暑、预算更低；冬季南方湿冷，城市供给弱一档</div>
+        <div class="m">≈ 1,370 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">3</div>
+        <div class="k">长沙</div>
+        <div class="v">外卖、夜生活、年轻消费极强，但要靠空调续命</div>
+        <div class="m">≈ 1,590 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">4</div>
+        <div class="k">成都</div>
+        <div class="v">追求生活方式上限；贵了，冬阴夏闷</div>
+        <div class="m">≈ 2,220 / 月</div>
+      </div>
+      <div class="rowline">
+        <div class="rk">5</div>
+        <div class="k">重庆</div>
+        <div class="v">大城市供给 + 低租金，但夏天太硬核</div>
+        <div class="m">≈ 1,490 / 月</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>口径 · 把气候作为硬约束重排</div>
+    <div>Page 10 · 单城常住</div>
+  </div>
+</section>
+
+<!-- ============ 11 · 昆明气候（暗底数据） ============ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Climate · 昆明</div>
+    <div>Act II · 11 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker">为什么是昆明</div>
+    <h2 class="h-xl">赢在气候稳定性</h2>
+    <p class="lead" style="margin-bottom:2vh; opacity:.72">最热月不蒸笼，最冷月白天仍舒服，干季晴天多</p>
+
+    <div class="grid-4" style="padding-top:2vh">
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">最热月 · 平均高温</div>
+        <div class="stat-nb">24<span class="stat-unit">℃</span></div>
+        <div class="stat-note">对比长沙 33℃ 的湿热</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">最冷月 · 平均高温</div>
+        <div class="stat-nb">15<span class="stat-unit">℃</span></div>
+        <div class="stat-note">白天舒服，早晚偏凉</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">年度评价</div>
+        <div class="stat-nb">最"温"<span class="stat-unit">暖城</span></div>
+        <div class="stat-note">中国天气网 2024 盘点</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(127,127,127,.4)">
+        <div class="stat-label">便利度 · 远程兼容</div>
+        <div class="stat-nb">够用<span class="stat-unit">级</span></div>
+        <div class="stat-note">外卖商超地铁医院都够用</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · Weather Spark / 中国天气网</div>
+    <div>Page 11 · 昆明气候</div>
+  </div>
+</section>
+
+<!-- ============ 12 · 三段式季节角色（Pipeline） ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>三段式 · Seasonal Roles</div>
+    <div>Act II · 12 / 16</div>
+  </div>
+  <div class="frame">
+    <div class="kicker">最高质价比不是一个城市</div>
+    <h2 class="h-xl">把城市当季节工具</h2>
+
+    <div class="pipeline-section">
+      <div class="pipeline-label">春秋主城 · 吃生活方式红利</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step"><div class="step-nb">长沙</div><div class="step-title">首选</div><div class="step-desc">外卖夜生活年轻消费</div></div>
+        <div class="step"><div class="step-nb">重庆</div><div class="step-title">备选</div><div class="step-desc">供给强、烟火气足</div></div>
+        <div class="step"><div class="step-nb">成都</div><div class="step-title">备选</div><div class="step-desc">质量上限高</div></div>
+        <div class="step"><div class="step-nb">昆明</div><div class="step-title">兼任</div><div class="step-desc">常住党不用迁</div></div>
+      </div>
+    </div>
+
+    <div class="pipeline-section">
+      <div class="pipeline-label">夏季避暑 · 躲开蒸笼</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step"><div class="step-nb">昆明</div><div class="step-title">首选</div><div class="step-desc">气候 + 现代均衡解</div></div>
+        <div class="step"><div class="step-nb">贵阳</div><div class="step-title">首选</div><div class="step-desc">更便宜、便利度高</div></div>
+        <div class="step"><div class="step-nb">六盘水</div><div class="step-title">短住</div><div class="step-desc">纯避暑王，供给弱</div></div>
+        <div class="step"><div class="step-nb">青岛/大连</div><div class="step-title">备选</div><div class="step-desc">海滨，旺季易涨价</div></div>
+      </div>
+    </div>
+
+    <div class="pipeline-section">
+      <div class="pipeline-label">冬季过冬 · 短袖派 vs 现代派</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step"><div class="step-nb">海口</div><div class="step-title">最暖</div><div class="step-desc">1 月高温约 21℃</div></div>
+        <div class="step"><div class="step-nb">湛江</div><div class="step-title">黑马</div><div class="step-desc">够暖、租金低</div></div>
+        <div class="step"><div class="step-nb">珠海</div><div class="step-title">品质</div><div class="step-desc">精致但贵</div></div>
+        <div class="step"><div class="step-nb">南宁</div><div class="step-title">省钱</div><div class="step-desc">省会供给还行</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>来源 · 上海交大候鸟养老指数 2025 / Weather Spark</div>
+    <div>Page 12 · 三段式</div>
+  </div>
+</section>
+
+<!-- ============ 13 · 候鸟组合 B 月历（暗底） ============ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Ceiling · 组合 B</div>
+    <div>Act II · 13 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker">我心中的质价比天花板</div>
+    <h2 class="h-xl">长沙 · 昆明 · 湛江</h2>
+    <p class="lead" style="margin-top:1.4vh; opacity:.78; max-width:62vw">
+      只在最舒服的月份持有每座城——年均基础租金粗算约 <span class="hi">1,450 元 / 月</span>。
+    </p>
+
+    <div class="cal">
+      <div class="seg">
+        <div class="mo">3 — 5 月</div>
+        <div class="ci">长沙</div>
+        <div class="nt">春天吃外卖夜生活红利</div>
+      </div>
+      <div class="seg">
+        <div class="mo">6 — 9 月</div>
+        <div class="ci">昆明 / 贵阳</div>
+        <div class="nt">躲到云贵高原避暑</div>
+      </div>
+      <div class="seg">
+        <div class="mo">10 — 11 月</div>
+        <div class="ci">长沙</div>
+        <div class="nt">秋高气爽，回到主城</div>
+      </div>
+      <div class="seg">
+        <div class="mo">12 — 2 月</div>
+        <div class="ci">湛江 / 海口</div>
+        <div class="nt">华南 / 海南过冬</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>租金基础 · 长沙 26.5 / 昆明 23.9 / 湛江 20.8</div>
+    <div>Page 13 · 候鸟组合</div>
+  </div>
+</section>
+
+<!-- ============ 14 · 不推荐的城市 ============ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>反面清单 · Not Recommended</div>
+    <div>Act II · 14 / 16</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker">便宜 ≠ 现代中产式低成本</div>
+    <h2 class="h-xl" style="margin-bottom:4vh">这几类先排除</h2>
+
+    <div class="grid-3">
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor; opacity:.62">
+        <div class="kicker" style="opacity:.9">传统躺平城</div>
+        <h3 class="h-md" style="margin-top:1.4vh">鹤岗 · 阜新 · 七台河</h3>
+        <p class="body-zh" style="margin-top:2vh">便宜是真的，但商超、即时零售、演出、咖啡、医疗、交通会迅速掉档。</p>
+      </div>
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor; opacity:.62">
+        <div class="kicker" style="opacity:.9">旅游度假城</div>
+        <h3 class="h-md" style="margin-top:1.4vh">大理 · 丽江 · 西双版纳</h3>
+        <p class="body-zh" style="margin-top:2vh">淡旺季价格、游客噪音、医疗与稳定外卖供给都是问题，适合短住。</p>
+      </div>
+      <div style="padding:3vh 1.6vw; border-left:3px solid currentColor; opacity:.62">
+        <div class="kicker" style="opacity:.9">高质量高价城</div>
+        <h3 class="h-md" style="margin-top:1.4vh">厦门 · 杭州 · 南京 · 苏州</h3>
+        <p class="body-zh" style="margin-top:2vh">体验好，但多数不是"躺平价"。青岛是例外，租金接近长沙。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>原则 · 现代供给 + 低成本，缺一不可</div>
+    <div>Page 14 · 反面清单</div>
+  </div>
+</section>
+
+<!-- ============ 15 · 大引用金句（暗底） ============ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Takeaway · 核心金句</div>
+    <div>15 / 16</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker">Quote · 金句</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:5vw; line-height:1.24; letter-spacing:-.01em; max-width:76vw">
+      最高质价比，<br>不是找一座<span class="hi">完美的城</span>，<br>而是把城市<br>当季节性工具用。
+    </blockquote>
+    <p class="lead" style="max-width:56vw; opacity:.66">
+      好城市往往气候有硬伤，气候好的地方往往现代供给弱一档——这比"完美城市"更接近中国现实。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Page 15 · 金句</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ============ 16 · 最终建议（收尾 hero） ============ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>最终建议 · The Answer</div>
+    <div>16 / 16</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
+    <div class="kicker">三套方案，按你的折腾意愿选</div>
+    <h1 class="h-hero" style="font-size:6.4vw">怎么躺，最划算</h1>
+
+    <div class="grid-3" style="flex:0 0 auto; margin-top:2vh">
+      <div class="role-card">
+        <div class="rc-k">不折腾 · 全年单城</div>
+        <div class="rc-t">昆明</div>
+        <div class="rc-d">最像"现代中产低成本舒适生活"的单城答案，冬天嫌冷就去湛江 / 海口住 1–2 个月。</div>
+      </div>
+      <div class="role-card">
+        <div class="rc-k">愿迁移 · 候鸟组合</div>
+        <div class="rc-t">长 → 昆 → 湛</div>
+        <div class="rc-d">长沙春秋 + 昆明 / 贵阳夏 + 湛江 / 海口冬：吃掉长沙红利，避开它的气候缺点。</div>
+      </div>
+      <div class="role-card">
+        <div class="rc-k">预算宽 · 追求品质</div>
+        <div class="rc-t">升级冬城</div>
+        <div class="rc-d">把过冬的湛江 / 南宁换成珠海或海口；想要质量上限就把春秋主城放成都。</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>给出月预算 · 是否怕热 · 是否需本地工作，可再缩到具体片区</div>
+    <div>— 2026 —</div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+/* =============== WebGL 双背景 =============== */
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+// =============== 导航 ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown')go(idx+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){go(idx+(wheelAcc>0?1:-1));wheelAcc=0;}
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(idx+(dx<0?1:-1));
+},{passive:true});
+
+go(0);
+</script>
+</body>
+</html>
